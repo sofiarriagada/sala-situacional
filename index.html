@@ -520,7 +520,7 @@ const HEAT_TYPES = {all:'Todos los registros', e:'Estacionamiento no autorizado'
    ESTADO
    ========================================================= */
 const S = {
-  mode: (location.hash==='#mesa' ? (lsSet('sala_mode','phone'),'phone') : location.hash==='#sala' ? (lsSet('sala_mode','projector'),lsSet('sala_mesa',null),'projector') : lsGet('sala_mode')),
+  mode: (location.hash==='#mesa' ? 'phone' : location.hash==='#sala' ? (lsSet('sala_mesa',null),'projector') : null),
   mesa: +lsGet('sala_mesa') || null,
   db:null, assets:null, sample:null, downloads:null, local:false, ready:false,
   cfg:{session:null, stage:0, acc:0, runningSince:null, ended:false},
@@ -708,7 +708,10 @@ function doRender(soft){
   document.documentElement.removeAttribute('data-theme');
   renderHome();
 }
-function setMode(m){ if(S.mode==='phone' && m!=='phone' && S.mesa) return; S.mode=m; lsSet('sala_mode',m); render(); }
+function setMode(m){ if(S.mode==='phone' && m!=='phone' && S.mesa) return; S.mode=m;
+  // el modo queda en el link (#mesa / #sala): así recargar mantiene el modo y el link sin nada siempre abre el inicio
+  try{ history.replaceState(null,'', location.pathname+location.search+(m==='phone'?'#mesa':m==='projector'?'#sala':'')); }catch(e){}
+  render(); }
 
 function renderHome(){
   $('app').innerHTML = `
